@@ -231,3 +231,52 @@ In this case, we created 16 test cases based on the independent basis paths iden
 | TC14 | P14 | False | 200 | 850 | 1300 | 0.05% | 0.10 |
 | TC15 | P15 | False | 300 | 1550 | 675 | 0.5% | 1.50 |
 | TC16 | P16 | False | 200 | 2025 | 1450 | 0.25% | 0.50 |
+
+The tests are in `src/test/java/bank/utils/FeesCalculatorTransferTest.java`. Each test case calls `calculateTransferFee` directly with the inputs from the tables above, and its display name shows the basis path it covers (for example `TC1 (P1)`).
+
+**Line numbers.** The numbered code in Section 2a counts from the first line of the method (01). In `FeesCalculator.java` the method starts at line 75, so file line = numbered line + 74. For example, numbered line 09 (`feePercentage = 0.01;`) is line 83 of the file. Sections 6 to 8 use the file's line numbers so that they match the JaCoCo report.
+
+### 6. Transfer Test Results
+
+Results from running the JUnit suite (`mvn -B test`); the same results appear in the CI run on the pull request. "Actual Fee" is the value returned by `calculateTransferFee`.
+
+Summary: 16 test cases, 0 passed, 16 failed.
+
+| Test Case | Basis Path | Fee Assignment (file line) | Expected Fee ($) | Actual Fee ($) | Result |
+|---|---|---|---|---|---|
+| TC1 | P1 | 83 | 0.05 | 0.50 | **Fail** |
+| TC2 | P2 | 85 | 0.025 | 0.25 | **Fail** |
+| TC3 | P3 | 89 | 0.375 | 3.75 | **Fail** |
+| TC4 | P4 | 91 | 0.125 | 1.25 | **Fail** |
+| TC5 | P5 | 97 | 0.05 | 0.50 | **Fail** |
+| TC6 | P6 | 99 | 0.05 | 0.50 | **Fail** |
+| TC7 | P7 | 103 | 0.50 | 5.00 | **Fail** |
+| TC8 | P8 | 105 | 0.50 | 5.00 | **Fail** |
+| TC9 | P9 | 113 | 0.15 | 1.50 | **Fail** |
+| TC10 | P10 | 115 | 0.05 | 0.50 | **Fail** |
+| TC11 | P11 | 119 | 0.75 | 7.50 | **Fail** |
+| TC12 | P12 | 121 | 0.25 | 2.50 | **Fail** |
+| TC13 | P13 | 127 | 0.10 | 1.00 | **Fail** |
+| TC14 | P14 | 129 | 0.10 | 1.00 | **Fail** |
+| TC15 | P15 | 133 | 1.50 | 15.00 | **Fail** |
+| TC16 | P16 | 135 | 0.50 | 11.00 | **Fail** |
+
+Every test case reaches the decision outcomes of its own basis path. The code's thresholds ($100 for the amount, $1,000 for both balances) match the specification, so each failure comes from the value assigned to `feePercentage` at the end of the path, not from a wrong branch.
+
+### 7. Coverage (JaCoCo)
+
+| Method | Line Coverage | Branch Coverage |
+|---|---|---|
+| `calculateTransferFee` | __ of __ (__%) | __ of __ (__%) |
+
+The 16 basis paths together take both outcomes of all 15 decisions and reach all 16 assignments to `feePercentage`, so the JaCoCo report is expected to show 100% line and 100% branch coverage for `calculateTransferFee`.
+
+### 8. Transfer Fault Localization
+
+Failing test cases that expose the same fault are grouped into one entry. Each basis path ends in exactly one assignment to `feePercentage`, so each failing test points to a single statement.
+
+| Fault | Failing test cases | Suspected fault (file, method, line) | One-line justification |
+|---|---|---|---|
+| TR1 | TC1-TC8 (student paths P1-P8) | `FeesCalculator.java`, `calculateTransferFee`, lines 83, 85, 89, 91, 97, 99, 103, 105: `feePercentage = 0.01 / 0.005 / 0.05 / 0.025 / 0.005 / 0.0025 / 0.025 / 0.0125` | Every student fee rate is 10 times the specified percentage (for example 0.1% should be `0.001`, not `0.01`), and each of these tests takes the correct branch yet returns exactly 10 times the expected fee. |
+| TR2 | TC9-TC15 (non-student paths P9-P15) | `FeesCalculator.java`, `calculateTransferFee`, lines 113, 115, 119, 121, 127, 129, 133: `feePercentage = 0.02 / 0.01 / 0.1 / 0.05 / 0.01 / 0.005 / 0.05` | The non-student rates on these paths are also 10 times the specified percentage, and each test returns exactly 10 times the expected fee. |
+| TR3 | TC16 (path P16) | `FeesCalculator.java`, `calculateTransferFee`, line 135: `feePercentage = 0.055;` | The specification gives 0.25% (`0.0025`) for a non-student transfer of $100 or more from a balance of $1,000 or more to a balance of $1,000 or more, but TC16 returns 11.00 instead of 0.50 (22 times the expected fee), which no 10x scaling explains. |

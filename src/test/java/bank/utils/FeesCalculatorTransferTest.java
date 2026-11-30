@@ -5,43 +5,45 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * Transfer fee tests for FeesCalculator.calculateTransferFee,
- * derived with Decision Table Analysis (docs/assignment1.md, "Transfer: Decision tables").
+ * Transfer fee tests for FeesCalculator.calculateTransferFee, derived with
+ * Basis Path Testing (docs/assignment2.md, "Transfer: Basis Path Testing").
  *
- * TC1-TC8 trace to rules R1-R8 of the student table,
- * TC9-TC16 trace to rules R1-R8 of the non-student table.
+ * V(G) = 16, so there are 16 independent basis paths P1-P16. Test case TCn
+ * drives basis path Pn: P1-P8 are the student paths, P9-P16 the non-student
+ * paths. Expected fees come from the Assignment 2 transfer specification.
  *
- * Columns: test case, amount, from balance, to balance, student, expected fee.
+ * Columns: test case, basis path, amount, from balance, to balance, student, expected fee.
  */
 class FeesCalculatorTransferTest {
 	private static final double DELTA = 1e-9;
 	private final FeesCalculator calculator = new FeesCalculator();
 
-	@ParameterizedTest(name = "{0}: amount={1}, from={2}, to={3}, student={4} -> fee={5}")
+	@ParameterizedTest(name = "{0} ({1}): amount={2}, from={3}, to={4}, student={5} -> fee={6}")
 	@CsvSource({
-		// Student table (spec: student, amount < $200 / >= $200, from < $2,000, to < $1,000)
-		"TC1, 148, 1675, 642, true, 0.148",
-		"TC2, 148, 1329, 1236, true, 0.074",
-		"TC3, 148, 2780, 873, true, 0.074",
-		"TC4, 148, 3455, 1450, true, 0.037",
-		"TC5, 401, 1812, 725, true, 0.2005",
-		"TC6, 401, 3670, 1825, true, 0.50125",
-		"TC7, 401, 1543, 1375, true, 0.10025",
-		"TC8, 401, 2930, 518, true, 1.0025",
-		// Non-student table (spec: amount >= $100: from < $2,000, to < $1,000;
-		// amount < $100: from < $4,000, to < $2,000)
-		"TC9, 808, 5720, 3180, false, 2.02",
-		"TC10, 808, 4650, 725, false, 4.04",
-		"TC11, 808, 1480, 2340, false, 0.808",
-		"TC12, 808, 1625, 685, false, 1.616",
-		"TC13, 10, 6250, 3750, false, 0.05",
-		"TC14, 10, 4875, 1450, false, 0.10",
-		"TC15, 10, 2650, 2830, false, 0.01",
-		"TC16, 10, 1725, 920, false, 0.02",
+		// Student, amount < $100
+		"TC1, P1, 50, 675, 825, true, 0.05",
+		"TC2, P2, 50, 550, 1350, true, 0.025",
+		"TC3, P3, 75, 1875, 925, true, 0.375",
+		"TC4, P4, 50, 2450, 1575, true, 0.125",
+		// Student, amount >= $100
+		"TC5, P5, 100, 725, 850, true, 0.05",
+		"TC6, P6, 200, 925, 1000, true, 0.05",
+		"TC7, P7, 200, 1000, 575, true, 0.5",
+		"TC8, P8, 400, 1750, 2200, true, 0.5",
+		// Non-student, amount < $100
+		"TC9, P9, 75, 925, 425, false, 0.15",
+		"TC10, P10, 50, 700, 1425, false, 0.05",
+		"TC11, P11, 75, 1925, 850, false, 0.75",
+		"TC12, P12, 50, 1650, 2075, false, 0.25",
+		// Non-student, amount >= $100
+		"TC13, P13, 100, 525, 800, false, 0.1",
+		"TC14, P14, 200, 850, 1300, false, 0.1",
+		"TC15, P15, 300, 1550, 675, false, 1.5",
+		"TC16, P16, 200, 2025, 1450, false, 0.5",
 	})
-	void transferFee(String id, double amount, double fromBalance, double toBalance, boolean student,
-			double expectedFee) {
+	void transferFee(String id, String basisPath, double amount, double fromBalance, double toBalance,
+			boolean student, double expectedFee) {
 		double actualFee = calculator.calculateTransferFee(amount, fromBalance, toBalance, student);
-		Assertions.assertEquals(expectedFee, actualFee, DELTA, id);
+		Assertions.assertEquals(expectedFee, actualFee, DELTA, id + " (" + basisPath + ")");
 	}
 }
