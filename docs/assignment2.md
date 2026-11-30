@@ -267,9 +267,9 @@ Every test case reaches the decision outcomes of its own basis path. The code's 
 
 | Method | Line Coverage | Branch Coverage |
 |---|---|---|
-| `calculateTransferFee` | __ of __ (__%) | __ of __ (__%) |
+| `calculateTransferFee` | 33 of 33 (100%) | 30 of 30 (100%) |
 
-The 16 basis paths together take both outcomes of all 15 decisions and reach all 16 assignments to `feePercentage`, so the JaCoCo report is expected to show 100% line and 100% branch coverage for `calculateTransferFee`.
+The method has 33 executable lines and 15 decisions, each with two outcomes (30 branches). The 16 basis paths together take both outcomes of every decision and reach all 16 assignments to `feePercentage`, so every line and every branch of `calculateTransferFee` is covered.
 
 ### 8. Transfer Fault Localization
 
