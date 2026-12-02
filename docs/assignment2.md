@@ -1,3 +1,21 @@
+# CS4472B Assignment 2: White Box Testing (Group 10)
+
+This document covers the white box testing of the three fee methods in `bank/utils/FeesCalculator.java`. Each method is tested with the technique the assignment assigns to it. For each method it gives the analysis, the test cases, the test results, JaCoCo coverage and the localization of each fault the tests expose. Line numbers refer to `FeesCalculator.java` unless a section says otherwise.
+
+| Method | Technique | Test class | Results |
+|---|---|---|---|
+| `calculateTransferFee` | Basis Path Testing | `FeesCalculatorTransferTest` | 16 run, 16 failed |
+| `calculateWithdrawalFee` | Program Slicing | `FeesCalculatorWithdrawalTest` | 5 run, 5 passed |
+| `calculateDepositInterest` | DU-Path Testing | `FeesCalculatorDepositTest` | 8 run, 1 failed |
+
+**Team**
+
+| Member | GitHub | Contribution |
+|---|---|---|
+| Izzeddin Albirawi | `Izz-A7` | Transfer: rewrote `FeesCalculatorTransferTest` for the 16 basis paths, test results, JaCoCo coverage and fault localization (Sections 6-8). Repository and CI: extended the CI workflow to run on pull requests into `dev`, fixed `.gitignore` so build output is not committed, reviewed and merged the transfer and withdrawal/deposit pull requests into `dev`, assembled this document and prepared the `dev` to `main` pull request |
+| Maher Rammal | `MR-Rammal` | Transfer: process, CFG, cyclomatic complexity, basis paths and test cases (Sections 1-5) |
+| Marcu Andriuca | `andriucma` | Withdrawal and deposit: analysis, JUnit tests, results and fault localization |
+
 ## Transfer: Basis Path Testing
 
 ### 1. Process and Assumptions
